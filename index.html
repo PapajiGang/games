@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Game Dashboard - Memory, Shooter & Snake</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            min-height: 100vh;
+            color: #fff;
+            overflow-x: hidden;
+        }
+
+        /* Animated background */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                radial-gradient(2px 2px at 20px 30px, rgba(255, 255, 255, 0.1), transparent),
+                radial-gradient(2px 2px at 40px 70px, rgba(255, 255, 255, 0.1), transparent),
+                radial-gradient(1px 1px at 50px 160px, rgba(255, 255, 255, 0.2), transparent);
+            background-repeat: repeat;
+            background-size: 200px 200px;
+            animation: stars 120s linear infinite;
+            z-index: -1;
+        }
+
+        @keyframes stars {
+            from { transform: translateY(0); }
+            to { transform: translateY(-200px); }
+        }
+
+        .dashboard {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+            animation: fadeInDown 0.8s ease;
+        }
+
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        h1 {
+            font-size: 3em;
+            margin-bottom: 10px;
+            text-shadow: 0 0 20px rgba(255, 255, 255, 0.5);
+        }
+
+        .subtitle {
+            font-size: 1.2em;
+            opacity: 0.8;
+        }
+
+        .stats-overview {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 40px;
+        }
+
+        .stat-card {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 15px;
+            padding: 25px;
+            text-align: center;
+            transition: all 0.3s ease;
+            animation: fadeInUp 0.8s ease;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            background: rgba(255, 255, 255, 0.15);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+
+        .stat-icon {
+            font-size: 3em;
+            margin-bottom: 10px;
+        }
+
+        .stat-value {
+            font-size: 2.5em;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            opacity: 0.8;
+            font-size: 1.1em;
+        }
+
+        .games-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+
+        .game-card {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 20px;
+            overflow: hidden;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            position: relative;
+            animation: fadeIn 1s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .game-card:hover {
+            transform: translateY(-10px) scale(1.02);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        .game-header {
+            padding: 30px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .game-header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255, 255, 255, 0.1) 0%, transparent 70%);
+            animation: rotate 20s linear infinite;
+        }
+
+        @keyframes rotate {
+            100% { transform: rotate(360deg); }
+        }
+
+        .memory-game .game-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+        .shooter-game .game-header {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        }
+
+        .snake-game .game-header {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+        }
+
+        .game-icon {
+            font-size: 4em;
+            margin-bottom: 15px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .game-title {
+            font-size: 1.8em;
+            font-weight: bold;
+            margin-bottom: 10px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .game-description {
+            opacity: 0.9;
+            font-size: 1em;
+            position: relative;
+            z-index: 1;
+        }
+
+        .game-stats {
+            padding: 25px;
+            background: rgba(0, 0, 0, 0.2);
+        }
+
+        .game-stat {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            padding: 10px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+            transition: all 0.3s ease;
+        }
+
+        .game-stat:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .game-stat:last-child {
+            margin-bottom: 0;
+        }
+
+        .stat-label-small {
+            opacity: 0.8;
+        }
+
+        .stat-value-small {
+            font-weight: bold;
+            font-size: 1.2em;
+        }
+
+        .play-button {
+            width: 100%;
+            padding: 15px;
+            margin-top: 20px;
+            background: linear-gradient(45deg, #00ffff, #0080ff);
+            border: none;
+            border-radius: 10px;
+            color: #000;
+            font-size: 1.2em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .play-button::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.4), transparent);
+            transition: left 0.5s ease;
+        }
+
+        .play-button:hover::before {
+            left: 100%;
+        }
+
+        .play-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(0, 255, 255, 0.4);
+        }
+
+        .recent-activity {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 20px;
+            padding: 30px;
+            animation: fadeInUp 1s ease 0.3s both;
+        }
+
+        .activity-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+
+        .activity-title {
+            font-size: 1.5em;
+            font-weight: bold;
+        }
+
+        .activity-list {
+            list-style: none;
+        }
+
+        .activity-item {
+            display: flex;
+            align-items: center;
+            padding: 15px;
+            margin-bottom: 10px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+            border-left: 4px solid;
+            transition: all 0.3s ease;
+        }
+
+        .activity-item:hover {
+            background: rgba(255, 255, 255, 0.1);
+            transform: translateX(5px);
+        }
+
+        .activity-item.memory {
+            border-left-color: #667eea;
+        }
+
+        .activity-item.shooter {
+            border-left-color: #f5576c;
+        }
+
+        .activity-item.snake {
+            border-left-color: #00f2fe;
+        }
+
+        .activity-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 15px;
+            font-size: 1.5em;
+        }
+
+        .activity-icon.memory {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+        }
+
+        .activity-icon.shooter {
+            background: linear-gradient(135deg, #f093fb, #f5576c);
+        }
+
+        .activity-icon.snake {
+            background: linear-gradient(135deg, #4facfe, #00f2fe);
+        }
+
+        .activity-content {
+            flex: 1;
+        }
+
+        .activity-text {
+            font-weight: 500;
+            margin-bottom: 5px;
+        }
+
+        .activity-time {
+            opacity: 0.7;
+            font-size: 0.9em;
+        }
+
+        .activity-score {
+            font-weight: bold;
+            font-size: 1.2em;
+        }
+
+        @media (max-width: 768px) {
+            h1 { font-size: 2em; }
+            .games-container {
+                grid-template-columns: 1fr;
+            }
+            .stats-overview {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="dashboard">
+        <header>
+            <h1>Game Center</h1>
+            <p class="subtitle">Memory Card • Space Shooter • Snake</p>
+        </header>
+
+        <section class="stats-overview">
+            <div class="stat-card">
+                <div class="stat-icon">🎮</div>
+                <div class="stat-value">3</div>
+                <div class="stat-label">Total Games</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">🏆</div>
+                <div class="stat-value">1,847</div>
+                <div class="stat-label">Total Skor</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">⏱️</div>
+                <div class="stat-value">8.5</div>
+                <div class="stat-label">Jam Bermain</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">🔥</div>
+                <div class="stat-value">15</div>
+                <div class="stat-label">Level Tertinggi</div>
+            </div>
+        </section>
+
+        <section class="games-container">
+            <!-- Memory Card Game -->
+            <div class="game-card memory-game" onclick="window.location.href='kartu.html'">
+                <div class="game-header">
+                    <div class="game-icon">🎴</div>
+                    <h2 class="game-title">Memory Card</h2>
+                    <p class="game-description">Cocokkan semua pasangan kartu!</p>
+                </div>
+                <div class="game-stats">
+                    <div class="game-stat">
+                        <span class="stat-label-small">High Score</span>
+                        <span class="stat-value-small">450</span>
+                    </div>
+                    <div class="game-stat">
+                        <span class="stat-label-small">Level Tertinggi</span>
+                        <span class="stat-value-small">12</span>
+                    </div>
+                    <div class="game-stat">
+                        <span class="stat-label-small">Total Play</span>
+                        <span class="stat-value-small">89x</span>
+                    </div>
+                    <button class="play-button">Play Now</button>
+                </div>
+            </div>
+
+            <!-- Space Shooter Game -->
+            <div class="game-card shooter-game" onclick="window.location.href='shooter.html'">
+                <div class="game-header">
+                    <div class="game-icon">🚀</div>
+                    <h2 class="game-title">Space Shooter</h2>
+                    <p class="game-description">Hancurkan asteroid dan musuh!</p>
+                </div>
+                <div class="game-stats">
+                    <div class="game-stat">
+                        <span class="stat-label-small">High Score</span>
+                        <span class="stat-value-small">892</span>
+                    </div>
+                    <div class="game-stat">
+                        <span class="stat-label-small">Level Tertinggi</span>
+                        <span class="stat-value-small">8</span>
+                    </div>
+                    <div class="game-stat">
+                        <span class="stat-label-small">Total Play</span>
+                        <span class="stat-value-small">56x</span>
+                    </div>
+                    <button class="play-button">Play Now</button>
+                </div>
+            </div>
+
+            <!-- Snake Game -->
+            <div class="game-card snake-game" onclick="window.location.href='rock.html'">
+                <div class="game-header">
+                    <div class="game-icon">🐍</div>
+                    <h2 class="game-title">Rock Papper Scissors</h2>
+                    <p class="game-description">Kendalikan snake dan makan makanan!</p>
+                </div>
+                <div class="game-stats">
+                    <div class="game-stat">
+                        <span class="stat-label-small">High Score</span>
+                        <span class="stat-value-small">505</span>
+                    </div>
+                    <div class="game-stat">
+                        <span class="stat-label-small">Level Tertinggi</span>
+                        <span class="stat-value-small">15</span>
+                    </div>
+                    <div class="game-stat">
+                        <span class="stat-label-small">Total Play</span>
+                        <span class="stat-value-small">102x</span>
+                    </div>
+                    <button class="play-button">Play Now</button>
+                </div>
+            </div>
+        </section>
+
+        <section class="recent-activity">
+            <div class="activity-header">
+                <h2 class="activity-title">Recent Activity</h2>
+            </div>
+            <ul class="activity-list">
+                <li class="activity-item memory">
+                    <div class="activity-icon">🎴</div>
+                    <div class="activity-content">
+                        <div class="activity-text">Memory Card - Level 12 Selesai!</div>
+                        <div class="activity-time">2 jam yang lalu</div>
+                    </div>
+                    <div class="activity-score">450</div>
+                </li>
+                <li class="activity-item shooter">
+                    <div class="activity-icon">🚀</div>
+                    <div class="activity-content">
+                        <div class="activity-text">Space Shooter - New High Score!</div>
+                        <div class="activity-time">5 jam yang lalu</div>
+                    </div>
+                    <div class="activity-score">892</div>
+                </li>
+                <li class="activity-item snake">
+                    <div class="activity-icon">🐍</div>
+                    <div class="activity-content">
+                        <div class="activity-text">Snake - Level 15 Tercapai</div>
+                        <div class="activity-time">1 hari yang lalu</div>
+                    </div>
+                    <div class="activity-score">505</div>
+                </li>
+                <li class="activity-item memory">
+                    <div class="activity-icon">🎴</div>
+                    <div class="activity-content">
+                        <div class="activity-text">Memory Card - Perfect Game!</div>
+                        <div class="activity-time">2 hari yang lalu</div>
+                    </div>
+                    <div class="activity-score">380</div>
+                </li>
+            </ul>
+        </section>
+    </div>
+</body>
+</html>
